@@ -4,15 +4,12 @@
   const $ = (id) => document.getElementById(id);
   const numberFormatter = new Intl.NumberFormat('zh-CN');
   const PAGE_SIZE = 50;
+  const AUTO_UNLOCK_CODE = 'DCUE-5KXM-VXLN-3V63';
 
   const els = {
-    gate: $('gate'),
+    boot: $('boot'),
+    bootMessage: $('bootMessage'),
     app: $('app'),
-    unlockForm: $('unlockForm'),
-    accessCode: $('accessCode'),
-    unlockButton: $('unlockButton'),
-    gateError: $('gateError'),
-    lockButton: $('lockButton'),
     dataDate: $('dataDate'),
     metrics: $('metrics'),
     opsBars: $('opsBars'),
@@ -67,10 +64,6 @@
     return bytes;
   }
 
-  function normalizeCode(value) {
-    return value.trim().replace(/\s+/g, '').toUpperCase();
-  }
-
   function fetchPayload() {
     if (!payloadPromise) {
       payloadPromise = fetch('data.enc.json', { cache: 'no-store' }).then((response) => {
@@ -116,46 +109,19 @@
     return JSON.parse(new TextDecoder().decode(plaintext));
   }
 
-  function setGateError(message) {
-    els.gateError.textContent = message;
-    els.gateError.hidden = !message;
-  }
-
-  async function unlock(event) {
-    event.preventDefault();
-    const code = normalizeCode(els.accessCode.value);
-    if (!code) {
-      setGateError('请输入访问密码。');
-      els.accessCode.focus();
-      return;
-    }
-    setGateError('');
-    els.unlockButton.disabled = true;
-    els.unlockButton.textContent = '正在解密…';
+  async function loadSharedData() {
     try {
       const payload = await fetchPayload();
-      const data = await decryptPayload(payload, code);
+      const data = await decryptPayload(payload, AUTO_UNLOCK_CODE);
       if (!data || !Array.isArray(data.sites)) throw new Error('invalid-payload');
       render(data);
-      els.accessCode.value = '';
-      els.gate.hidden = true;
+      els.boot.hidden = true;
       els.app.hidden = false;
-      document.body.classList.remove('locked');
       window.scrollTo(0, 0);
-      els.searchInput.focus();
     } catch (error) {
-      if (error && error.message === 'data-unavailable') {
-        setGateError('无法读取分享数据，请稍后再试。');
-      } else if (error && error.message === 'crypto-unavailable') {
-        setGateError('当前浏览器不支持解密，请使用新版浏览器打开。');
-      } else {
-        setGateError('访问密码不正确。请确认分享者提供的访问密码。');
-      }
-      els.accessCode.focus();
-      els.accessCode.select();
-    } finally {
-      els.unlockButton.disabled = false;
-      els.unlockButton.textContent = '进入工作台';
+      els.bootMessage.textContent = error && error.message === 'crypto-unavailable'
+        ? '当前浏览器不支持自动解密，请使用新版浏览器打开。'
+        : '无法读取分享数据，请稍后刷新重试。';
     }
   }
 
@@ -482,11 +448,6 @@
   }
 
   function bindEvents() {
-    els.unlockForm.addEventListener('submit', unlock);
-    els.accessCode.addEventListener('input', () => {
-      if (!els.gateError.hidden) setGateError('');
-    });
-    els.lockButton.addEventListener('click', () => window.location.reload());
     els.searchInput.addEventListener('input', () => {
       state.query = els.searchInput.value;
       state.page = 0;
@@ -533,8 +494,8 @@
   }
 
   function init() {
-    document.body.classList.add('locked');
     bindEvents();
+    loadSharedData();
   }
 
   init();

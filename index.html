@@ -13,9 +13,8 @@
 <body>
   <div class="ambient" aria-hidden="true"></div>
 
-  <noscript><div class="gate"><div class="gate-card"><h1>需要启用 JavaScript</h1><p class="gate-copy">这是加密的只读分享页，请在支持 JavaScript 的浏览器中打开。</p></div></div></noscript>
-  <div id="gate" class="gate">
-    <div class="gate-card">
+  <div id="boot" class="boot">
+    <div class="boot-card">
       <div class="brand brand-gate">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 32 32" role="img">
@@ -27,31 +26,11 @@
         </span>
         <span class="brand-text"><strong>ORBIT</strong><small>工作台</small></span>
       </div>
-
-      <div class="gate-badges">
-        <span class="badge">只读分享</span>
-        <span class="badge badge-muted">脱敏数据</span>
-      </div>
-
-      <h1>输入访问密码</h1>
-      <p class="gate-copy">这是一个只读、脱敏的工作台快照。打开后可以查看公司、核实状态和公开业务联系方式，不能编辑、发送邮件或写入数据。</p>
-
-      <form id="unlockForm" class="unlock-form" novalidate>
-        <label class="sr-only" for="accessCode">访问密码</label>
-        <input id="accessCode" name="accessCode" class="code-input" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入分享者提供的访问密码" required>
-        <button id="unlockButton" class="btn btn-primary" type="submit">进入工作台</button>
-      </form>
-      <p id="gateError" class="form-error" role="alert" hidden></p>
-
-      <ul class="gate-notes">
-        <li>不包含 Gmail 邮箱内容、发件记录、跟进备注或个人操作记录。</li>
-        <li>只保留公开可见的公司资料与业务联系方式。</li>
-        <li>页面没有后台写入接口，访问人数和传播范围由分享链接与密码控制。</li>
-      </ul>
+      <p id="bootMessage" class="boot-message">正在读取只读数据…</p>
     </div>
   </div>
 
-  <div id="app" class="app" hidden>
+    <div id="app" class="app" hidden>
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">
@@ -66,7 +45,6 @@
       </div>
       <div class="topbar-actions">
         <span class="badge">只读分享</span>
-        <button id="lockButton" class="btn btn-quiet" type="button">锁定页面</button>
       </div>
     </header>
 
@@ -158,6 +136,7 @@
       </section>
 
       <footer class="page-foot">
+        <p>打开即读，无需密码。任何获得链接的人都能查看，请只把链接发给可信对象。</p>
         <p>只读、脱敏分享版。已移除 Gmail 账号、邮件正文、发件记录、跟进备注、个人任务和全部写入接口。</p>
         <p>公开业务联系方式来自站方公开页面与公开目录，仅用于正常商务联络。</p>
       </footer>
