@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090A">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'self'">
+  <title>ORBIT · 工作台（只读分享）</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <noscript><div class="gate"><div class="gate-card"><h1>需要启用 JavaScript</h1><p class="gate-copy">这是加密的只读分享页，请在支持 JavaScript 的浏览器中打开。</p></div></div></noscript>
+  <div id="gate" class="gate">
+    <div class="gate-card">
+      <div class="brand brand-gate">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="img">
+            <circle cx="16" cy="16" r="10.5" fill="none" stroke="#FF6A3D" stroke-width="1.5"/>
+            <ellipse cx="16" cy="16" rx="13.2" ry="4.9" transform="rotate(-28 16 16)" fill="none" stroke="#7A6F63" stroke-width="1"/>
+            <circle cx="16" cy="16" r="3" fill="#F2EDE4"/>
+            <circle cx="26.2" cy="9.8" r="1.35" fill="#FF6A3D"/>
+          </svg>
+        </span>
+        <span class="brand-text"><strong>ORBIT</strong><small>工作台</small></span>
+      </div>
+
+      <div class="gate-badges">
+        <span class="badge">只读分享</span>
+        <span class="badge badge-muted">脱敏数据</span>
+      </div>
+
+      <h1>输入访问密码</h1>
+      <p class="gate-copy">这是一个只读、脱敏的工作台快照。打开后可以查看公司、核实状态和公开业务联系方式，不能编辑、发送邮件或写入数据。</p>
+
+      <form id="unlockForm" class="unlock-form" novalidate>
+        <label class="sr-only" for="accessCode">访问密码</label>
+        <input id="accessCode" name="accessCode" class="code-input" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入分享者提供的访问密码" required>
+        <button id="unlockButton" class="btn btn-primary" type="submit">进入工作台</button>
+      </form>
+      <p id="gateError" class="form-error" role="alert" hidden></p>
+
+      <ul class="gate-notes">
+        <li>不包含 Gmail 邮箱内容、发件记录、跟进备注或个人操作记录。</li>
+        <li>只保留公开可见的公司资料与业务联系方式。</li>
+        <li>页面没有后台写入接口，访问人数和传播范围由分享链接与密码控制。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" role="img">
+            <circle cx="16" cy="16" r="10.5" fill="none" stroke="#FF6A3D" stroke-width="1.5"/>
+            <ellipse cx="16" cy="16" rx="13.2" ry="4.9" transform="rotate(-28 16 16)" fill="none" stroke="#7A6F63" stroke-width="1"/>
+            <circle cx="16" cy="16" r="3" fill="#F2EDE4"/>
+            <circle cx="26.2" cy="9.8" r="1.35" fill="#FF6A3D"/>
+          </svg>
+        </span>
+        <span class="brand-text"><strong>ORBIT</strong><small>工作台</small></span>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge">只读分享</span>
+        <button id="lockButton" class="btn btn-quiet" type="button">锁定页面</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="hero">
+        <div>
+          <span class="eyebrow">公开业务线索 · 只读快照</span>
+          <h1>工作台</h1>
+          <p class="hero-copy">按运营核实状态和公开联络入口整理的公司列表。</p>
+        </div>
+        <div class="hero-meta">
+          <span>数据日期</span>
+          <strong id="dataDate">—</strong>
+        </div>
+      </section>
+
+      <section class="metrics" id="metrics" aria-label="概览"></section>
+
+      <section class="insights" aria-label="分布概览">
+        <article class="panel">
+          <header class="panel-head">
+            <h2>站点状态</h2>
+            <span class="panel-note">全部公司</span>
+          </header>
+          <div id="opsBars" class="bar-list"></div>
+        </article>
+        <article class="panel">
+          <header class="panel-head">
+            <h2>公开联系方式</h2>
+            <span class="panel-note">按渠道计数</span>
+          </header>
+          <div id="channelBars" class="bar-list"></div>
+        </article>
+      </section>
+
+      <section class="panel list-panel" aria-label="公司列表">
+        <header class="list-head">
+          <div>
+            <h2>公司列表</h2>
+            <p>只读浏览；点击任意一家查看公开联系渠道。</p>
+          </div>
+          <span id="resultCount" class="list-count">—</span>
+        </header>
+
+        <div class="filters">
+          <label class="search-box">
+            <span class="sr-only">搜索公司或域名</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></svg>
+            <input id="searchInput" type="search" placeholder="搜索公司、域名或联系方式" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="select-box">
+            <span class="sr-only">按运营状态筛选</span>
+            <select id="opsFilter"></select>
+          </label>
+          <label class="select-box">
+            <span class="sr-only">按联系方式状态筛选</span>
+            <select id="contactFilter"></select>
+          </label>
+          <button id="resetFilters" class="btn btn-quiet" type="button">重置</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="company-table">
+            <thead>
+              <tr>
+                <th>公司</th>
+                <th>运营核实</th>
+                <th>公开联系方式</th>
+                <th class="col-route">首选渠道</th>
+                <th class="col-arrow"><span class="sr-only">查看</span></th>
+              </tr>
+            </thead>
+            <tbody id="companyRows"></tbody>
+          </table>
+          <div id="emptyState" class="empty" hidden>
+            <strong>没有匹配的公司</strong>
+            <span>尝试换一个关键词，或重置筛选。</span>
+          </div>
+        </div>
+
+        <footer class="pagination">
+          <span id="pageSummary">—</span>
+          <div class="pager">
+            <button id="prevPage" class="btn btn-quiet" type="button">上一页</button>
+            <span id="pageLabel" class="page-label">—</span>
+            <button id="nextPage" class="btn btn-quiet" type="button">下一页</button>
+          </div>
+        </footer>
+      </section>
+
+      <footer class="page-foot">
+        <p>只读、脱敏分享版。已移除 Gmail 账号、邮件正文、发件记录、跟进备注、个人任务和全部写入接口。</p>
+        <p>公开业务联系方式来自站方公开页面与公开目录，仅用于正常商务联络。</p>
+      </footer>
+    </main>
+  </div>
+
+  <div id="scrim" class="scrim" hidden></div>
+  <aside id="drawer" class="drawer" aria-label="公司详情" hidden>
+    <div class="drawer-head">
+      <div>
+        <span id="drawerStatus" class="badge badge-muted"></span>
+        <h2 id="drawerName">—</h2>
+        <a id="drawerDomain" class="domain-link" href="#" target="_blank" rel="noopener noreferrer nofollow">—</a>
+      </div>
+      <button id="drawerClose" class="icon-button" type="button" aria-label="关闭详情">×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-mini">
+        <span>运营核实</span>
+        <strong id="drawerOps">—</strong>
+        <span>公开入口</span>
+        <strong id="drawerContact">—</strong>
+      </div>
+      <section class="drawer-section">
+        <h3>官网</h3>
+        <a id="drawerWebsite" class="text-link" href="#" target="_blank" rel="noopener noreferrer nofollow">—</a>
+      </section>
+      <section class="drawer-section">
+        <h3>Claude 模型</h3>
+        <div id="drawerModels" class="tag-row"></div>
+      </section>
+      <section class="drawer-section">
+        <h3>公开联系方式</h3>
+        <div id="drawerChannels" class="channel-list"></div>
+      </section>
+      <p class="drawer-note">联系方式来自公开业务渠道；此页面为只读快照，不包含邮件正文、跟进记录或个人备注。</p>
+    </div>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>
